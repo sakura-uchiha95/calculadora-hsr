@@ -235,6 +235,40 @@ document.querySelectorAll('input, select').forEach(el => {
   const handler = () => { actualizarVisibilidad(); calcularTodo(); saveState(); };
   el.addEventListener('input', handler); el.addEventListener('change', handler);
 });
+  document.getElementById('btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'perfiles_hsr.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('btnImport').addEventListener('click', () => {
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!imported || !imported.profiles) return alert('El archivo no es un respaldo válido.');
+      appState = imported;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      renderProfileSelect();
+      loadProfile(appState.activeProfile || Object.keys(appState.profiles)[0]);
+      alert('¡Perfiles importados correctamente!');
+    } catch {
+      alert('Error al leer el archivo.');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
 renderProfileSelect();
 loadProfile(appState.activeProfile);
 </script>
