@@ -234,3 +234,91 @@
       currentMode = tab.dataset.mode;
       actualizarVisibilidad();
       calcular();
+saveState();
+});
+});
+function actualizarVisibilidad() {
+const secStandard = document.getElementById('sec-standard');
+const secCb = document.getElementById('sec-contrabreak');
+const wrapCdmg = document.getElementById('wrap-cdmg');
+if (currentMode === 'contrabreak') {
+secStandard.classList.add('hidden');
+secCb.classList.remove('hidden');
+} else {
+secStandard.classList.remove('hidden');
+secCb.classList.add('hidden');
+wrapCdmg.classList.toggle('hidden', currentMode === 'dot');
+}
+const useCrit = document.getElementById('cbCritMode').value === 'yes';
+document.getElementById('cbCdmg').disabled = !useCrit;
+const multSource = document.getElementById('cbMultSource').value;
+document.getElementById('wrap-enemy-tough').classList.toggle('hidden', multSource !== 'toughness');
+document.getElementById('wrap-cb-mult').classList.toggle('hidden', multSource === 'toughness');
+}
+function calcular() {
+const lvlAtk = parseFloat(document.getElementById('lvlAtk').value) || 80;
+const lvlDef = parseFloat(document.getElementById('lvlDef').value) || 80;
+const defShred = Math.min((parseFloat(document.getElementById('defShred').value) || 0) / 100, 1);
+const res = (parseFloat(document.getElementById('res').value) || 0) / 100;
+const resPen = (parseFloat(document.getElementById('resPen').value) || 0) / 100;
+const vuln = (parseFloat(document.getElementById('vuln').value) || 0) / 100;
+const toughness = parseFloat(document.getElementById('toughness').value);
+const defMult = (lvlAtk + 20) / ((lvlDef + 20) * (1 - defShred) + lvlAtk + 20);
+const resMult = 1 - (res - resPen);
+const vulnMult = 1 + vuln;
+const enemyMitigation = defMult * resMult * vulnMult * toughness;
+let total = 0;
+let title = '';
+let sub = '';
+if (currentMode === 'direct' || currentMode === 'dot') {
+const stat = parseFloat(document.getElementById('stat').value) || 0;
+const mult = (parseFloat(document.getElementById('mult').value) || 0) / 100;
+const dmg = (parseFloat(document.getElementById('dmg').value) || 0) / 100;
+const cdmg = (parseFloat(document.getElementById('cdmg').value) || 0) / 100;
+const baseDmg = stat * mult;
+const dmgMult = 1 + dmg;
+const critMult = currentMode === 'direct' ? (1 + cdmg) : 1;
+total = baseDmg * critMult * dmgMult * enemyMitigation;
+title = currentMode === 'direct' ? 'Daño Crítico Estimado' : 'Daño DoT Estimado';
+sub = Mitigación del enemigo: ${(enemyMitigation * 100).toFixed(2)}%;
+} else if (currentMode === 'contrabreak') {
+const cbTimeBoost = (parseFloat(document.getElementById('cbTimeBoost').value) || 0) / 100;
+const cbBreakBoost = (parseFloat(document.getElementById('cbBreakBoost').value) || 0) / 100;
+const breakEffect = (parseFloat(document.getElementById('breakEffect').value) || 0) / 100;
+const breakDmgBoost = (parseFloat(document.getElementById('breakDmgBoost').value) || 0) / 100;
+let multiplier = 1;
+const multSource = document.getElementById('cbMultSource').value;
+if (multSource === 'toughness') {
+const enemyMaxTough = parseFloat(document.getElementById('enemyMaxTough').value) || 0;
+multiplier = (2 + enemyMaxTough + 10) + 4;
+} else {
+multiplier = parseFloat(document.getElementById('cbManualMult').value) || 0;
+}
+const useCrit = document.getElementById('cbCritMode').value === 'yes';
+const cbCdmg = (parseFloat(document.getElementById('cbCdmg').value) || 0) / 100;
+const critMult = useCrit ? (1 + cbCdmg) : 1;
+const contraBreakRaw = 1600 * (1 + cbTimeBoost + cbBreakBoost) * multiplier * (1 + breakEffect) * (1 + breakDmgBoost);
+total = contraBreakRaw * critMult * enemyMitigation;
+title = 'Contra-Break DMG Estimado';
+sub = Multiplier aplicado: ${multiplier} | Daño base antes de mitigación/CRIT: ${Math.round(contraBreakRaw).toLocaleString('es-AR')};
+}
+document.getElementById('result-title').textContent = title;
+document.getElementById('output').textContent = Math.round(total).toLocaleString('es-AR');
+document.getElementById('result-sub').textContent = sub;
+}
+fieldIds.forEach(id => {
+const el = document.getElementById(id);
+el.addEventListener('input', () => {
+actualizarVisibilidad();
+calcular();
+saveState();
+});
+el.addEventListener('change', () => {
+actualizarVisibilidad();
+calcular();
+saveState();
+});
+});
+renderProfileSelect();
+loadProfile(appState.activeProfile);
+  <FollowUp>
