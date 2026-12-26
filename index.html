@@ -2,11 +2,23 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Calculadora HSR - Directo / DoT / Contra-Break</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora HSR - Perfiles</title>
 <style>
-  body { font-family: system-ui, sans-serif; background: #14161f; color: #e2e8f0; max-width: 680px; margin: 20px auto; padding: 20px; }
+  body { font-family: system-ui, sans-serif; background: #14161f; color: #e2e8f0; max-width: 680px; margin: 20px auto; padding: 16px; }
   h2 { color: #facc15; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-top: 0; }
   h3 { color: #38bdf8; font-size: 1em; margin: 18px 0 10px 0; border-bottom: 1px dashed #334155; padding-bottom: 4px; }
+  
+  /* Barra de perfiles */
+  .profile-bar { background: #1e293b; padding: 12px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .profile-bar select { flex: 1; min-width: 150px; margin-top: 0; font-weight: bold; color: #facc15; }
+  .btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; cursor: pointer; font-size: 0.85em; font-weight: 600; }
+  .btn:hover { background: #334155; }
+  .btn-primary { background: #2563eb; border-color: #3b82f6; color: white; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-danger { background: #7f1d1d; border-color: #991b1b; color: #fecaca; }
+  .btn-danger:hover { background: #991b1b; }
+
   .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
   .tab { flex: 1; padding: 10px; background: #1e293b; border: 1px solid #475569; color: #94a3b8; border-radius: 6px; cursor: pointer; font-weight: bold; text-align: center; }
   .tab.active { background: #facc15; color: #0f172a; border-color: #facc15; }
@@ -23,6 +35,14 @@
 <body>
 
 <h2>Calculadora de Daño - HSR</h2>
+
+<!-- BARRA DE PERFILES -->
+<div class="profile-bar">
+  <select id="profileSelect" aria-label="Seleccionar personaje"></select>
+  <button class="btn btn-primary" id="btnNewProfile">+ Nuevo</button>
+  <button class="btn" id="btnRenameProfile">Renombrar</button>
+  <button class="btn btn-danger" id="btnDeleteProfile">Borrar</button>
+</div>
 
 <div class="tabs">
   <button class="tab active" data-mode="direct">Daño Directo</button>
@@ -95,10 +115,118 @@
 </div>
 
 <script>
+  const STORAGE_KEY = 'hsr_calc_profiles_v1';
+  const fieldIds = [
+    'stat', 'mult', 'dmg', 'cdmg',
+    'cbTimeBoost', 'cbBreakBoost', 'breakEffect', 'breakDmgBoost',
+    'cbCritMode', 'cbCdmg', 'cbMultSource', 'enemyMaxTough', 'cbManualMult',
+    'lvlAtk', 'lvlDef', 'defShred', 'res', 'resPen', 'vuln', 'toughness'
+  ];
+
+  const defaultData = {
+    mode: 'direct',
+    stat: '3000', mult: '200', dmg: '80', cdmg: '150',
+    cbTimeBoost: '0', cbBreakBoost: '0', breakEffect: '200', breakDmgBoost: '0',
+    cbCritMode: 'yes', cbCdmg: '150', cbMultSource: 'toughness', enemyMaxTough: '100', cbManualMult: '1',
+    lvlAtk: '80', lvlDef: '95', defShred: '0', res: '0', resPen: '0', vuln: '0', toughness: '1.0'
+  };
+
+  let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    activeProfile: 'Personaje 1',
+    profiles: {
+      'Personaje 1': { ...defaultData }
+    }
+  };
+
   let currentMode = 'direct';
   const tabs = document.querySelectorAll('.tab');
-  const inputs = document.querySelectorAll('input, select');
+  const profileSelect = document.getElementById('profileSelect');
 
+  function saveState() {
+    const data = { mode: currentMode };
+    fieldIds.forEach(id => {
+      data[id] = document.getElementById(id).value;
+    });
+    appState.profiles[appState.activeProfile] = data;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  }
+
+  function renderProfileSelect() {
+    profileSelect.innerHTML = '';
+    Object.keys(appState.profiles).forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      if (name === appState.activeProfile) opt.selected = true;
+      profileSelect.appendChild(opt);
+    });
+  }
+
+  function loadProfile(name) {
+    appState.activeProfile = name;
+    const data = appState.profiles[name] || { ...defaultData };
+    currentMode = data.mode || 'direct';
+
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.mode === currentMode));
+    fieldIds.forEach(id => {
+      if (data[id] !== undefined) {
+        document.getElementById(id).value = data[id];
+      }
+    });
+
+    actualizarVisibilidad();
+    calcular();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  }
+
+  // Eventos de perfiles
+  profileSelect.addEventListener('change', (e) => loadProfile(e.target.value));
+
+  document.getElementById('btnNewProfile').addEventListener('click', () => {
+    const name = prompt('Nombre del nuevo personaje o build:');
+    if (!name || !name.trim()) return;
+    const cleanName = name.trim();
+    if (appState.profiles[cleanName]) {
+      alert('Ya existe un perfil con ese nombre.');
+      return;
+    }
+    appState.profiles[cleanName] = { ...defaultData };
+    appState.activeProfile = cleanName;
+    renderProfileSelect();
+    loadProfile(cleanName);
+  });
+
+  document.getElementById('btnRenameProfile').addEventListener('click', () => {
+    const oldName = appState.activeProfile;
+    const newName = prompt('Nuevo nombre para este perfil:', oldName);
+    if (!newName || !newName.trim() || newName.trim() === oldName) return;
+    const cleanName = newName.trim();
+    if (appState.profiles[cleanName]) {
+      alert('Ya existe un perfil con ese nombre.');
+      return;
+    }
+    appState.profiles[cleanName] = appState.profiles[oldName];
+    delete appState.profiles[oldName];
+    appState.activeProfile = cleanName;
+    renderProfileSelect();
+    saveState();
+  });
+
+  document.getElementById('btnDeleteProfile').addEventListener('click', () => {
+    const names = Object.keys(appState.profiles);
+    if (names.length <= 1) {
+      alert('Debes mantener al menos un perfil guardado.');
+      return;
+    }
+    const toDelete = appState.activeProfile;
+    if (!confirm(`¿Seguro que quieres borrar "${toDelete}"?`)) return;
+    delete appState.profiles[toDelete];
+    const nextProfile = Object.keys(appState.profiles)[0];
+    renderProfileSelect();
+    loadProfile(nextProfile);
+  });
+
+  // Eventos de pestañas e inputs
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       tabs.forEach(t => t.classList.remove('active'));
@@ -106,111 +234,3 @@
       currentMode = tab.dataset.mode;
       actualizarVisibilidad();
       calcular();
-    });
-  });
-
-  function actualizarVisibilidad() {
-    const secStandard = document.getElementById('sec-standard');
-    const secCb = document.getElementById('sec-contrabreak');
-    const wrapCdmg = document.getElementById('wrap-cdmg');
-
-    if (currentMode === 'contrabreak') {
-      secStandard.classList.add('hidden');
-      secCb.classList.remove('hidden');
-    } else {
-      secStandard.classList.remove('hidden');
-      secCb.classList.add('hidden');
-      wrapCdmg.classList.toggle('hidden', currentMode === 'dot');
-    }
-
-    // Visibilidad interna de Contra-Break
-    const useCrit = document.getElementById('cbCritMode').value === 'yes';
-    document.getElementById('cbCdmg').disabled = !useCrit;
-
-    const multSource = document.getElementById('cbMultSource').value;
-    document.getElementById('wrap-enemy-tough').classList.toggle('hidden', multSource !== 'toughness');
-    document.getElementById('wrap-cb-mult').classList.toggle('hidden', multSource === 'toughness');
-  }
-
-  function calcular() {
-    // Multiplicadores comunes del enemigo
-    const lvlAtk = parseFloat(document.getElementById('lvlAtk').value) || 80;
-    const lvlDef = parseFloat(document.getElementById('lvlDef').value) || 80;
-    const defShred = Math.min((parseFloat(document.getElementById('defShred').value) || 0) / 100, 1);
-    const res = (parseFloat(document.getElementById('res').value) || 0) / 100;
-    const resPen = (parseFloat(document.getElementById('resPen').value) || 0) / 100;
-    const vuln = (parseFloat(document.getElementById('vuln').value) || 0) / 100;
-    const toughness = parseFloat(document.getElementById('toughness').value);
-
-    const defMult = (lvlAtk + 20) / ((lvlDef + 20) * (1 - defShred) + lvlAtk + 20);
-    const resMult = 1 - (res - resPen);
-    const vulnMult = 1 + vuln;
-    const enemyMitigation = defMult * resMult * vulnMult * toughness;
-
-    let total = 0;
-    let title = '';
-    let sub = '';
-
-    if (currentMode === 'direct' || currentMode === 'dot') {
-      const stat = parseFloat(document.getElementById('stat').value) || 0;
-      const mult = (parseFloat(document.getElementById('mult').value) || 0) / 100;
-      const dmg = (parseFloat(document.getElementById('dmg').value) || 0) / 100;
-      const cdmg = (parseFloat(document.getElementById('cdmg').value) || 0) / 100;
-
-      const baseDmg = stat * mult;
-      const dmgMult = 1 + dmg;
-      const critMult = currentMode === 'direct' ? (1 + cdmg) : 1;
-
-      total = baseDmg * critMult * dmgMult * enemyMitigation;
-      title = currentMode === 'direct' ? 'Daño Crítico Estimado' : 'Daño DoT Estimado';
-      sub = `Mitigación del enemigo: ${(enemyMitigation * 100).toFixed(2)}%`;
-
-    } else if (currentMode === 'contrabreak') {
-      const cbTimeBoost = (parseFloat(document.getElementById('cbTimeBoost').value) || 0) / 100;
-      const cbBreakBoost = (parseFloat(document.getElementById('cbBreakBoost').value) || 0) / 100;
-      const breakEffect = (parseFloat(document.getElementById('breakEffect').value) || 0) / 100;
-      const breakDmgBoost = (parseFloat(document.getElementById('breakDmgBoost').value) || 0) / 100;
-
-      let multiplier = 1;
-      const multSource = document.getElementById('cbMultSource').value;
-      if (multSource === 'toughness') {
-        const enemyMaxTough = parseFloat(document.getElementById('enemyMaxTough').value) || 0;
-        multiplier = (2 + enemyMaxTough + 10) + 4;
-      } else {
-        multiplier = parseFloat(document.getElementById('cbManualMult').value) || 0;
-      }
-
-      const useCrit = document.getElementById('cbCritMode').value === 'yes';
-      const cbCdmg = (parseFloat(document.getElementById('cbCdmg').value) || 0) / 100;
-      const critMult = useCrit ? (1 + cbCdmg) : 1;
-
-      // Fórmula: 1600 * (1 + base contra-time + base contra-break) * multiplier * (1 + BE) * (1 + break dmg boost)
-      const contraBreakRaw = 1600 * (1 + cbTimeBoost + cbBreakBoost) * multiplier * (1 + breakEffect) * (1 + breakDmgBoost);
-      total = contraBreakRaw * critMult * enemyMitigation;
-
-      title = 'Contra-Break DMG Estimado';
-      sub = `Multiplier aplicado: ${multiplier} | Daño base antes de mitigación/CRIT: ${Math.round(contraBreakRaw).toLocaleString('es-AR')}`;
-    }
-
-    document.getElementById('result-title').textContent = title;
-    document.getElementById('output').textContent = Math.round(total).toLocaleString('es-AR');
-    document.getElementById('result-sub').textContent = sub;
-  }
-
-  inputs.forEach(el => {
-    el.addEventListener('input', () => {
-      actualizarVisibilidad();
-      calcular();
-    });
-    el.addEventListener('change', () => {
-      actualizarVisibilidad();
-      calcular();
-    });
-  });
-
-  actualizarVisibilidad();
-  calcular();
-</script>
-
-</body>
-</html>
