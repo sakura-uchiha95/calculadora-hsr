@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora HSR - Directo / DoT / Contra-Break</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #14161f; color: #e2e8f0; max-width: 680px; margin: 20px auto; padding: 20px; }
+  h2 { color: #facc15; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-top: 0; }
+  h3 { color: #38bdf8; font-size: 1em; margin: 18px 0 10px 0; border-bottom: 1px dashed #334155; padding-bottom: 4px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .tab { flex: 1; padding: 10px; background: #1e293b; border: 1px solid #475569; color: #94a3b8; border-radius: 6px; cursor: pointer; font-weight: bold; text-align: center; }
+  .tab.active { background: #facc15; color: #0f172a; border-color: #facc15; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  label { display: flex; flex-direction: column; font-size: 0.85em; color: #94a3b8; }
+  input, select { margin-top: 4px; padding: 8px; background: #1e293b; border: 1px solid #475569; color: white; border-radius: 6px; font-size: 0.95em; }
+  input:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hidden { display: none; }
+  .resultado { background: #1e293b; padding: 20px; border-radius: 8px; text-align: center; border: 1px solid #facc15; margin-top: 20px; }
+  .numero { font-size: 2.2em; font-weight: bold; color: #facc15; margin: 4px 0; }
+  .sub { font-size: 0.85em; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<h2>Calculadora de Daño - HSR</h2>
+
+<div class="tabs">
+  <button class="tab active" data-mode="direct">Daño Directo</button>
+  <button class="tab" data-mode="dot">DoT</button>
+  <button class="tab" data-mode="contrabreak">Contra-Break DMG</button>
+</div>
+
+<!-- SECCIÓN: DAÑO DIRECTO Y DOT -->
+<div id="sec-standard">
+  <h3>Estadísticas de Habilidad</h3>
+  <div class="grid">
+    <label>Estadística Base (ATQ/PV/DEF)<input type="number" id="stat" value="3000"></label>
+    <label>Multiplicador Habilidad (%)<input type="number" id="mult" value="200"></label>
+    <label>Bono de Daño Total / DoT (%)<input type="number" id="dmg" value="80"></label>
+    <label id="wrap-cdmg">Daño CRIT (%)<input type="number" id="cdmg" value="150"></label>
+  </div>
+</div>
+
+<!-- SECCIÓN: CONTRA-BREAK DMG -->
+<div id="sec-contrabreak" class="hidden">
+  <h3>Parámetros de Contra-Break</h3>
+  <div class="grid">
+    <label>Base Contra-Time Boost (%)<input type="number" id="cbTimeBoost" value="0"></label>
+    <label>Base Contra-Break Boost (%)<input type="number" id="cbBreakBoost" value="0"></label>
+    <label>Break Effect (%)<input type="number" id="breakEffect" value="200"></label>
+    <label>Break DMG Boost (%)<input type="number" id="breakDmgBoost" value="0"></label>
+    <label>¿Aplicar Crítico en Contra-Break?
+      <select id="cbCritMode">
+        <option value="yes">Sí (Usar Daño CRIT)</option>
+        <option value="no">No (Sin Crítico)</option>
+      </select>
+    </label>
+    <label id="wrap-cb-cdmg">Daño CRIT (%)<input type="number" id="cbCdmg" value="150"></label>
+  </div>
+
+  <h3>Multiplier / Contra-Toughness Hit</h3>
+  <div class="grid">
+    <label>Origen del Multiplier
+      <select id="cbMultSource">
+        <option value="toughness">Usar fórmula Contra-Toughness Hit</option>
+        <option value="manual">Ingresar Multiplier manual</option>
+      </select>
+    </label>
+    <label id="wrap-enemy-tough">Enemy Max Toughness (Firmeza Máx.)<input type="number" id="enemyMaxTough" value="100"></label>
+    <label id="wrap-cb-mult" class="hidden">Multiplier Manual<input type="number" id="cbManualMult" value="1" step="0.1"></label>
+  </div>
+</div>
+
+<!-- SECCIÓN COMÚN: ENEMIGO Y MITIGACIÓN -->
+<h3>Defensa y Resistencias del Enemigo</h3>
+<div class="grid">
+  <label>Nivel del Personaje<input type="number" id="lvlAtk" value="80"></label>
+  <label>Nivel del Enemigo<input type="number" id="lvlDef" value="95"></label>
+  <label>Reducción / Ignorar DEF (%)<input type="number" id="defShred" value="0"></label>
+  <label>RES del Enemigo (%)<input type="number" id="res" value="0"></label>
+  <label>Penetración de RES (%)<input type="number" id="resPen" value="0"></label>
+  <label>Vulnerabilidad en Enemigo (%)<input type="number" id="vuln" value="0"></label>
+  <label>Estado de Firmeza
+    <select id="toughness">
+      <option value="0.9">Barra intacta (0.9x)</option>
+      <option value="1.0" selected>Ruptura de debilidad (1.0x)</option>
+    </select>
+  </label>
+</div>
+
+<div class="resultado">
+  <div id="result-title">Daño Crítico Estimado</div>
+  <div class="numero" id="output">0</div>
+  <div class="sub" id="result-sub"></div>
+</div>
+
+<script>
+  let currentMode = 'direct';
+  const tabs = document.querySelectorAll('.tab');
+  const inputs = document.querySelectorAll('input, select');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentMode = tab.dataset.mode;
+      actualizarVisibilidad();
+      calcular();
+    });
+  });
+
+  function actualizarVisibilidad() {
+    const secStandard = document.getElementById('sec-standard');
+    const secCb = document.getElementById('sec-contrabreak');
+    const wrapCdmg = document.getElementById('wrap-cdmg');
+
+    if (currentMode === 'contrabreak') {
+      secStandard.classList.add('hidden');
+      secCb.classList.remove('hidden');
+    } else {
+      secStandard.classList.remove('hidden');
+      secCb.classList.add('hidden');
+      wrapCdmg.classList.toggle('hidden', currentMode === 'dot');
+    }
+
+    // Visibilidad interna de Contra-Break
+    const useCrit = document.getElementById('cbCritMode').value === 'yes';
+    document.getElementById('cbCdmg').disabled = !useCrit;
+
+    const multSource = document.getElementById('cbMultSource').value;
+    document.getElementById('wrap-enemy-tough').classList.toggle('hidden', multSource !== 'toughness');
+    document.getElementById('wrap-cb-mult').classList.toggle('hidden', multSource === 'toughness');
+  }
+
+  function calcular() {
+    // Multiplicadores comunes del enemigo
+    const lvlAtk = parseFloat(document.getElementById('lvlAtk').value) || 80;
+    const lvlDef = parseFloat(document.getElementById('lvlDef').value) || 80;
+    const defShred = Math.min((parseFloat(document.getElementById('defShred').value) || 0) / 100, 1);
+    const res = (parseFloat(document.getElementById('res').value) || 0) / 100;
+    const resPen = (parseFloat(document.getElementById('resPen').value) || 0) / 100;
+    const vuln = (parseFloat(document.getElementById('vuln').value) || 0) / 100;
+    const toughness = parseFloat(document.getElementById('toughness').value);
+
+    const defMult = (lvlAtk + 20) / ((lvlDef + 20) * (1 - defShred) + lvlAtk + 20);
+    const resMult = 1 - (res - resPen);
+    const vulnMult = 1 + vuln;
+    const enemyMitigation = defMult * resMult * vulnMult * toughness;
+
+    let total = 0;
+    let title = '';
+    let sub = '';
+
+    if (currentMode === 'direct' || currentMode === 'dot') {
+      const stat = parseFloat(document.getElementById('stat').value) || 0;
+      const mult = (parseFloat(document.getElementById('mult').value) || 0) / 100;
+      const dmg = (parseFloat(document.getElementById('dmg').value) || 0) / 100;
+      const cdmg = (parseFloat(document.getElementById('cdmg').value) || 0) / 100;
+
+      const baseDmg = stat * mult;
+      const dmgMult = 1 + dmg;
+      const critMult = currentMode === 'direct' ? (1 + cdmg) : 1;
+
+      total = baseDmg * critMult * dmgMult * enemyMitigation;
+      title = currentMode === 'direct' ? 'Daño Crítico Estimado' : 'Daño DoT Estimado';
+      sub = `Mitigación del enemigo: ${(enemyMitigation * 100).toFixed(2)}%`;
+
+    } else if (currentMode === 'contrabreak') {
+      const cbTimeBoost = (parseFloat(document.getElementById('cbTimeBoost').value) || 0) / 100;
+      const cbBreakBoost = (parseFloat(document.getElementById('cbBreakBoost').value) || 0) / 100;
+      const breakEffect = (parseFloat(document.getElementById('breakEffect').value) || 0) / 100;
+      const breakDmgBoost = (parseFloat(document.getElementById('breakDmgBoost').value) || 0) / 100;
+
+      let multiplier = 1;
+      const multSource = document.getElementById('cbMultSource').value;
+      if (multSource === 'toughness') {
+        const enemyMaxTough = parseFloat(document.getElementById('enemyMaxTough').value) || 0;
+        multiplier = (2 + enemyMaxTough + 10) + 4;
+      } else {
+        multiplier = parseFloat(document.getElementById('cbManualMult').value) || 0;
+      }
+
+      const useCrit = document.getElementById('cbCritMode').value === 'yes';
+      const cbCdmg = (parseFloat(document.getElementById('cbCdmg').value) || 0) / 100;
+      const critMult = useCrit ? (1 + cbCdmg) : 1;
+
+      // Fórmula: 1600 * (1 + base contra-time + base contra-break) * multiplier * (1 + BE) * (1 + break dmg boost)
+      const contraBreakRaw = 1600 * (1 + cbTimeBoost + cbBreakBoost) * multiplier * (1 + breakEffect) * (1 + breakDmgBoost);
+      total = contraBreakRaw * critMult * enemyMitigation;
+
+      title = 'Contra-Break DMG Estimado';
+      sub = `Multiplier aplicado: ${multiplier} | Daño base antes de mitigación/CRIT: ${Math.round(contraBreakRaw).toLocaleString('es-AR')}`;
+    }
+
+    document.getElementById('result-title').textContent = title;
+    document.getElementById('output').textContent = Math.round(total).toLocaleString('es-AR');
+    document.getElementById('result-sub').textContent = sub;
+  }
+
+  inputs.forEach(el => {
+    el.addEventListener('input', () => {
+      actualizarVisibilidad();
+      calcular();
+    });
+    el.addEventListener('change', () => {
+      actualizarVisibilidad();
+      calcular();
+    });
+  });
+
+  actualizarVisibilidad();
+  calcular();
+</script>
+
+</body>
+</html>
