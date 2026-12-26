@@ -8,7 +8,6 @@
   body { font-family: system-ui, sans-serif; background: #14161f; color: #e2e8f0; max-width: 960px; margin: 20px auto; padding: 16px; }
   h2 { color: #facc15; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-top: 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   h3 { color: #38bdf8; font-size: 0.95em; margin: 16px 0 8px 0; border-bottom: 1px dashed #334155; padding-bottom: 4px; }
-  
   .profile-bar { background: #1e293b; padding: 12px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .profile-bar select { flex: 1; min-width: 150px; margin-top: 0; font-weight: bold; color: #facc15; }
   .btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; cursor: pointer; font-size: 0.85em; font-weight: 600; transition: 0.15s; }
@@ -19,34 +18,26 @@
   .btn-danger:hover { background: #991b1b; }
   .btn-compare { background: #0f766e; border-color: #14b8a6; color: #ccfbf1; }
   .btn-compare.active { background: #14b8a6; color: #042f2e; }
-
   .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
   .tab { flex: 1; padding: 10px; background: #1e293b; border: 1px solid #475569; color: #94a3b8; border-radius: 6px; cursor: pointer; font-weight: bold; text-align: center; }
   .tab.active { background: #facc15; color: #0f172a; border-color: #facc15; }
-
   .builds-wrapper { display: grid; grid-template-columns: 1fr; gap: 20px; }
   .builds-wrapper.comparing { grid-template-columns: 1fr 1fr; }
-  @media (max-width: 760px) {
-    .builds-wrapper.comparing { grid-template-columns: 1fr; }
-  }
-
+  @media (max-width: 760px) { .builds-wrapper.comparing { grid-template-columns: 1fr; } }
   .build-col { background: #181b26; padding: 16px; border-radius: 10px; border: 1px solid #2e3748; }
   .build-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #334155; }
   .build-title { font-weight: bold; font-size: 1.05em; color: #facc15; }
   .build-b .build-title { color: #38bdf8; }
-
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
   label { display: flex; flex-direction: column; font-size: 0.8em; color: #94a3b8; }
   input, select { margin-top: 4px; padding: 7px; background: #1e293b; border: 1px solid #475569; color: white; border-radius: 6px; font-size: 0.9em; width: 100%; box-sizing: border-box; }
   input:disabled { opacity: 0.5; cursor: not-allowed; }
   .hidden { display: none !important; }
-
   .resultado { background: #1e293b; padding: 16px; border-radius: 8px; text-align: center; border: 1px solid #facc15; margin-top: 16px; }
   .build-b .resultado { border-color: #38bdf8; }
   .numero { font-size: 1.9em; font-weight: bold; color: #facc15; margin: 4px 0; }
   .build-b .numero { color: #38bdf8; }
   .sub { font-size: 0.8em; color: #94a3b8; }
-
   .diff-banner { background: #1e293b; border: 1px solid #475569; border-radius: 8px; padding: 14px; margin-top: 20px; text-align: center; font-size: 1.05em; }
   .diff-pos { color: #4ade80; font-weight: bold; }
   .diff-neg { color: #f87171; font-weight: bold; }
@@ -74,11 +65,8 @@
 </div>
 
 <div class="builds-wrapper" id="buildsWrapper">
-  <!-- COLUMNA BUILD A -->
   <div class="build-col build-a" id="colA">
-    <div class="build-header hidden" id="headerA">
-      <span class="build-title">Build A (Base)</span>
-    </div>
+    <div class="build-header hidden" id="headerA"><span class="build-title">Build A (Base)</span></div>
     <div class="fields-container" data-side="A"></div>
     <div class="resultado">
       <div class="result-title" id="titleA">Daño Crítico Estimado</div>
@@ -87,11 +75,10 @@
     </div>
   </div>
 
-  <!-- COLUMNA BUILD B -->
   <div class="build-col build-b hidden" id="colB">
     <div class="build-header">
       <span class="build-title">Build B (Comparación)</span>
-      <button class="btn" id="btnCopyAtoB" title="Copiar datos de Build A a Build B">Copiar A → B</button>
+      <button class="btn" id="btnCopyAtoB">Copiar A → B</button>
     </div>
     <div class="fields-container" data-side="B"></div>
     <div class="resultado">
@@ -106,131 +93,92 @@
 
 <script>
   const STORAGE_KEY = 'hsr_calc_profiles_v1';
-  const fieldIds = [
-    'stat', 'mult', 'dmg', 'cdmg',
-    'cbTimeBoost', 'cbBreakBoost', 'breakEffect', 'breakDmgBoost',
-    'cbCritMode', 'cbCdmg', 'cbMultSource', 'enemyMaxTough', 'cbManualMult',
-    'lvlAtk', 'lvlDef', 'defShred', 'res', 'resPen', 'vuln', 'toughness'
-  ];
+  const fieldIds = ['stat','mult','dmg','cdmg','cbTimeBoost','cbBreakBoost','breakEffect','breakDmgBoost','cbCritMode','cbCdmg','cbMultSource','enemyMaxTough','cbManualMult','lvlAtk','lvlDef','defShred','res','resPen','vuln','toughness'];
+  const defaultBuild = { stat:'3000', mult:'200', dmg:'80', cdmg:'150', cbTimeBoost:'0', cbBreakBoost:'0', breakEffect:'200', breakDmgBoost:'0', cbCritMode:'yes', cbCdmg:'150', cbMultSource:'toughness', enemyMaxTough:'100', cbManualMult:'1', lvlAtk:'80', lvlDef:'95', defShred:'0', res:'0', resPen:'0', vuln:'0', toughness:'1.0' };
 
-  const defaultBuild = {
-    stat: '3000', mult: '200', dmg: '80', cdmg: '150',
-    cbTimeBoost: '0', cbBreakBoost: '0', breakEffect: '200', breakDmgBoost: '0',
-    cbCritMode: 'yes', cbCdmg: '150', cbMultSource: 'toughness', enemyMaxTough: '100', cbManualMult: '1',
-    lvlAtk: '80', lvlDef: '95', defShred: '0', res: '0', resPen: '0', vuln: '0', toughness: '1.0'
-  };
-
-  function getFieldsHTML(side) {
-    return `
+  document.querySelectorAll('.fields-container').forEach(c => {
+    const s = c.dataset.side;
+    c.innerHTML = `
       <div class="sec-standard">
         <h3>Estadísticas de Habilidad</h3>
         <div class="grid">
-          <label>Estadística Base (ATQ/PV/DEF)<input type="number" data-side="${side}" data-field="stat" value="3000"></label>
-          <label>Multiplicador Habilidad (%)<input type="number" data-side="${side}" data-field="mult" value="200"></label>
-          <label>Bono de Daño Total / DoT (%)<input type="number" data-side="${side}" data-field="dmg" value="80"></label>
-          <label class="wrap-cdmg">Daño CRIT (%)<input type="number" data-side="${side}" data-field="cdmg" value="150"></label>
+          <label>Estadística Base (ATQ/PV/DEF)<input type="number" data-side="${s}" data-field="stat" value="3000"></label>
+          <label>Multiplicador Habilidad (%)<input type="number" data-side="${s}" data-field="mult" value="200"></label>
+          <label>Bono de Daño Total / DoT (%)<input type="number" data-side="${s}" data-field="dmg" value="80"></label>
+          <label class="wrap-cdmg">Daño CRIT (%)<input type="number" data-side="${s}" data-field="cdmg" value="150"></label>
         </div>
       </div>
-
       <div class="sec-contrabreak hidden">
         <h3>Parámetros de Contra-Break</h3>
         <div class="grid">
-          <label>Base Contra-Time Boost (%)<input type="number" data-side="${side}" data-field="cbTimeBoost" value="0"></label>
-          <label>Base Contra-Break Boost (%)<input type="number" data-side="${side}" data-field="cbBreakBoost" value="0"></label>
-          <label>Break Effect (%)<input type="number" data-side="${side}" data-field="breakEffect" value="200"></label>
-          <label>Break DMG Boost (%)<input type="number" data-side="${side}" data-field="breakDmgBoost" value="0"></label>
+          <label>Base Contra-Time Boost (%)<input type="number" data-side="${s}" data-field="cbTimeBoost" value="0"></label>
+          <label>Base Contra-Break Boost (%)<input type="number" data-side="${s}" data-field="cbBreakBoost" value="0"></label>
+          <label>Break Effect (%)<input type="number" data-side="${s}" data-field="breakEffect" value="200"></label>
+          <label>Break DMG Boost (%)<input type="number" data-side="${s}" data-field="breakDmgBoost" value="0"></label>
           <label>¿Aplicar Crítico en Contra-Break?
-            <select data-side="${side}" data-field="cbCritMode">
-              <option value="yes">Sí (Usar Daño CRIT)</option>
-              <option value="no">No (Sin Crítico)</option>
-            </select>
+            <select data-side="${s}" data-field="cbCritMode"><option value="yes">Sí (Usar Daño CRIT)</option><option value="no">No (Sin Crítico)</option></select>
           </label>
-          <label>Daño CRIT (%)<input type="number" data-side="${side}" data-field="cbCdmg" value="150"></label>
+          <label>Daño CRIT (%)<input type="number" data-side="${s}" data-field="cbCdmg" value="150"></label>
         </div>
-
         <h3>Multiplier / Contra-Toughness Hit</h3>
         <div class="grid">
           <label>Origen del Multiplier
-            <select data-side="${side}" data-field="cbMultSource">
-              <option value="toughness">Fórmula Contra-Toughness Hit</option>
-              <option value="manual">Ingresar Multiplier manual</option>
-            </select>
+            <select data-side="${s}" data-field="cbMultSource"><option value="toughness">Fórmula Contra-Toughness Hit</option><option value="manual">Ingresar Multiplier manual</option></select>
           </label>
-          <label class="wrap-enemy-tough">Enemy Max Toughness<input type="number" data-side="${side}" data-field="enemyMaxTough" value="100"></label>
-          <label class="wrap-cb-mult hidden">Multiplier Manual<input type="number" data-side="${side}" data-field="cbManualMult" value="1" step="0.1"></label>
+          <label class="wrap-enemy-tough">Enemy Max Toughness<input type="number" data-side="${s}" data-field="enemyMaxTough" value="100"></label>
+          <label class="wrap-cb-mult hidden">Multiplier Manual<input type="number" data-side="${s}" data-field="cbManualMult" value="1" step="0.1"></label>
         </div>
       </div>
-
       <h3>Defensa y Resistencias del Enemigo</h3>
       <div class="grid">
-        <label>Nivel del Personaje<input type="number" data-side="${side}" data-field="lvlAtk" value="80"></label>
-        <label>Nivel del Enemigo<input type="number" data-side="${side}" data-field="lvlDef" value="95"></label>
-        <label>Reducción / Ignorar DEF (%)<input type="number" data-side="${side}" data-field="defShred" value="0"></label>
-        <label>RES del Enemigo (%)<input type="number" data-side="${side}" data-field="res" value="0"></label>
-        <label>Penetración de RES (%)<input type="number" data-side="${side}" data-field="resPen" value="0"></label>
-        <label>Vulnerabilidad en Enemigo (%)<input type="number" data-side="${side}" data-field="vuln" value="0"></label>
+        <label>Nivel del Personaje<input type="number" data-side="${s}" data-field="lvlAtk" value="80"></label>
+        <label>Nivel del Enemigo<input type="number" data-side="${s}" data-field="lvlDef" value="95"></label>
+        <label>Reducción / Ignorar DEF (%)<input type="number" data-side="${s}" data-field="defShred" value="0"></label>
+        <label>RES del Enemigo (%)<input type="number" data-side="${s}" data-field="res" value="0"></label>
+        <label>Penetración de RES (%)<input type="number" data-side="${s}" data-field="resPen" value="0"></label>
+        <label>Vulnerabilidad en Enemigo (%)<input type="number" data-side="${s}" data-field="vuln" value="0"></label>
         <label>Estado de Firmeza
-          <select data-side="${side}" data-field="toughness">
-            <option value="0.9">Barra intacta (0.9x)</option>
-            <option value="1.0" selected>Ruptura de debilidad (1.0x)</option>
-          </select>
+          <select data-side="${s}" data-field="toughness"><option value="0.9">Barra intacta (0.9x)</option><option value="1.0" selected>Ruptura de debilidad (1.0x)</option></select>
         </label>
-      </div>
-    `;
-  }
-
-  document.querySelectorAll('.fields-container').forEach(container => {
-    container.innerHTML = getFieldsHTML(container.dataset.side);
+      </div>`;
   });
 
-  // Cargar y migrar datos previos si existen
   let rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-  if (!rawSaved) {
-    rawSaved = {
-      activeProfile: 'Personaje 1',
-      compareMode: false,
-      profiles: {
-'Personaje 1': { mode: 'direct', buildA: { ...defaultBuild }, buildB: { ...defaultBuild } }
-}
-};
-} else {
-Object.keys(rawSaved.profiles).forEach(k => {
-const p = rawSaved.profiles[k];
-if (!p.buildA) {
-const extracted = {};
-fieldIds.forEach(id => extracted[id] = p[id] !== undefined ? p[id] : defaultBuild[id]);
-rawSaved.profiles[k] = { mode: p.mode || 'direct', buildA: { ...extracted }, buildB: { ...extracted } };
-}
-});
-}
-let appState = rawSaved;
-let currentMode = 'direct';
+  if (!rawSaved || !rawSaved.profiles) {
+    rawSaved = { activeProfile: 'Personaje 1', compareMode: false, profiles: { 'Personaje 1': { mode: 'direct', buildA: { ...defaultBuild }, buildB: { ...defaultBuild } } } };
+  } else {
+    Object.keys(rawSaved.profiles).forEach(k => {
+      const p = rawSaved.profiles[k];
+      if (!p.buildA) {
+        const ex = {};
+        fieldIds.forEach(id => ex[id] = p[id] !== undefined ? p[id] : defaultBuild[id]);
+        rawSaved.profiles[k] = { mode: p.mode || 'direct', buildA: { ...ex }, buildB: { ...ex } };
+      }
+    });
+  }
+
+  let appState = rawSaved;
+  let currentMode = 'direct';
 let isComparing = appState.compareMode || false;
 const tabs = document.querySelectorAll('.tab');
 const profileSelect = document.getElementById('profileSelect');
 function getSideData(side) {
 const data = {};
-fieldIds.forEach(field => {
-const el = document.querySelector([data-side="${side}"][data-field="${field}"]);
-data[field] = el ? el.value : defaultBuild[field];
+fieldIds.forEach(f => {
+const el = document.querySelector([data-side="${side}"][data-field="${f}"]);
+data[f] = el ? el.value : defaultBuild[f];
 });
 return data;
 }
 function setSideData(side, data) {
-fieldIds.forEach(field => {
-const el = document.querySelector([data-side="${side}"][data-field="${field}"]);
-if (el && data[field] !== undefined) {
-el.value = data[field];
-}
+fieldIds.forEach(f => {
+const el = document.querySelector([data-side="${side}"][data-field="${f}"]);
+if (el && data[f] !== undefined) el.value = data[f];
 });
 }
 function saveState() {
 appState.compareMode = isComparing;
-appState.profiles[appState.activeProfile] = {
-mode: currentMode,
-buildA: getSideData('A'),
-buildB: getSideData('B')
-};
+appState.profiles[appState.activeProfile] = { mode: currentMode, buildA: getSideData('A'), buildB: getSideData('B') };
 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
 }
 function renderProfileSelect() {
@@ -255,35 +203,22 @@ calcularTodo();
 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
 }
 function actualizarVisibilidad() {
-const wrapper = document.getElementById('buildsWrapper');
-const colB = document.getElementById('colB');
-const headerA = document.getElementById('headerA');
-const diffBanner = document.getElementById('diffBanner');
+document.getElementById('buildsWrapper').classList.toggle('comparing', isComparing);
+document.getElementById('colB').classList.toggle('hidden', !isComparing);
+document.getElementById('headerA').classList.toggle('hidden', !isComparing);
+document.getElementById('diffBanner').classList.toggle('hidden', !isComparing);
 const btnCompare = document.getElementById('btnToggleCompare');
-wrapper.classList.toggle('comparing', isComparing);
-colB.classList.toggle('hidden', !isComparing);
-headerA.classList.toggle('hidden', !isComparing);
-diffBanner.classList.toggle('hidden', !isComparing);
 btnCompare.classList.toggle('active', isComparing);
 btnCompare.textContent = isComparing ? 'Cerrar Comparador' : 'Comparar Builds (A vs B)';
 ['A', 'B'].forEach(side => {
 const col = document.getElementById(col${side});
-const secStandard = col.querySelector('.sec-standard');
-const secCb = col.querySelector('.sec-contrabreak');
-const wrapCdmg = col.querySelector('.wrap-cdmg');
-if (currentMode === 'contrabreak') {
-secStandard.classList.add('hidden');
-secCb.classList.remove('hidden');
-} else {
-secStandard.classList.remove('hidden');
-secCb.classList.add('hidden');
-wrapCdmg.classList.toggle('hidden', currentMode === 'dot');
-}
-const useCrit = col.querySelector('[data-field="cbCritMode"]').value === 'yes';
-col.querySelector('[data-field="cbCdmg"]').disabled = !useCrit;
-const multSource = col.querySelector('[data-field="cbMultSource"]').value;
-col.querySelector('.wrap-enemy-tough').classList.toggle('hidden', multSource !== 'toughness');
-col.querySelector('.wrap-cb-mult').classList.toggle('hidden', multSource === 'toughness');
+col.querySelector('.sec-standard').classList.toggle('hidden', currentMode === 'contrabreak');
+col.querySelector('.sec-contrabreak').classList.toggle('hidden', currentMode !== 'contrabreak');
+col.querySelector('.wrap-cdmg').classList.toggle('hidden', currentMode === 'dot');
+col.querySelector('[data-field="cbCdmg"]').disabled = col.querySelector('[data-field="cbCritMode"]').value !== 'yes';
+const isTough = col.querySelector('[data-field="cbMultSource"]').value === 'toughness';
+col.querySelector('.wrap-enemy-tough').classList.toggle('hidden', !isTough);
+col.querySelector('.wrap-cb-mult').classList.toggle('hidden', isTough);
 });
 }
 function calcularLado(side) {
@@ -296,38 +231,23 @@ const resPen = (parseFloat(d.resPen) || 0) / 100;
 const vuln = (parseFloat(d.vuln) || 0) / 100;
 const toughness = parseFloat(d.toughness);
 const defMult = (lvlAtk + 20) / ((lvlDef + 20) * (1 - defShred) + lvlAtk + 20);
-const resMult = 1 - (res - resPen);
-const vulnMult = 1 + vuln;
-const enemyMitigation = defMult * resMult * vulnMult * toughness;
-let total = 0;
-let title = '';
-let sub = '';
+const enemyMitigation = defMult * (1 - (res - resPen)) * (1 + vuln) * toughness;
+let total = 0, title = '', sub = '';
 if (currentMode === 'direct' || currentMode === 'dot') {
 const stat = parseFloat(d.stat) || 0;
 const mult = (parseFloat(d.mult) || 0) / 100;
 const dmg = (parseFloat(d.dmg) || 0) / 100;
 const cdmg = (parseFloat(d.cdmg) || 0) / 100;
-const baseDmg = stat * mult;
-const dmgMult = 1 + dmg;
-const critMult = currentMode === 'direct' ? (1 + cdmg) : 1;
-total = baseDmg * critMult * dmgMult * enemyMitigation;
+total = (stat * mult) * (currentMode === 'direct' ? (1 + cdmg) : 1) * (1 + dmg) * enemyMitigation;
 title = currentMode === 'direct' ? 'Daño Crítico Estimado' : 'Daño DoT Estimado';
 sub = Mitigación enemigo: ${(enemyMitigation * 100).toFixed(2)}%;
-} else if (currentMode === 'contrabreak') {
+} else {
 const cbTimeBoost = (parseFloat(d.cbTimeBoost) || 0) / 100;
 const cbBreakBoost = (parseFloat(d.cbBreakBoost) || 0) / 100;
 const breakEffect = (parseFloat(d.breakEffect) || 0) / 100;
 const breakDmgBoost = (parseFloat(d.breakDmgBoost) || 0) / 100;
-let multiplier = 1;
-if (d.cbMultSource === 'toughness') {
-const enemyMaxTough = parseFloat(d.enemyMaxTough) || 0;
-multiplier = (2 + enemyMaxTough + 10) + 4;
-} else {
-multiplier = parseFloat(d.cbManualMult) || 0;
-}
-const useCrit = d.cbCritMode === 'yes';
-const cbCdmg = (parseFloat(d.cbCdmg) || 0) / 100;
-const critMult = useCrit ? (1 + cbCdmg) : 1;
+const multiplier = d.cbMultSource === 'toughness' ? ((2 + (parseFloat(d.enemyMaxTough) || 0) + 10) + 4) : (parseFloat(d.cbManualMult) || 0);
+const critMult = d.cbCritMode === 'yes' ? (1 + ((parseFloat(d.cbCdmg) || 0) / 100)) : 1;
 const contraBreakRaw = 1600 * (1 + cbTimeBoost + cbBreakBoost) * multiplier * (1 + breakEffect) * (1 + breakDmgBoost);
 total = contraBreakRaw * critMult * enemyMitigation;
 title = 'Contra-Break DMG Estimado';
@@ -345,28 +265,13 @@ const totalB = calcularLado('B');
 const diff = totalB - totalA;
 const pct = totalA > 0 ? ((diff / totalA) * 100).toFixed(2) : 0;
 const banner = document.getElementById('diffBanner');
-if (Math.round(diff) === 0) {
-banner.innerHTML = <span class="diff-eq">Ambas builds hacen exactamente el mismo daño (0%)</span>;
-} else if (diff > 0) {
-banner.innerHTML = La <strong>Build B</strong> hace <span class="diff-pos">+${Math.round(diff).toLocaleString('es-AR')} (+${pct}%)</span> más de daño que la Build A;
-} else {
-banner.innerHTML = La <strong>Build B</strong> hace <span class="diff-neg">${Math.round(diff).toLocaleString('es-AR')} (${pct}%)</span> menos de daño que la Build A;
+if (Math.round(diff) === 0) banner.innerHTML = <span class="diff-eq">Ambas builds hacen exactamente el mismo daño (0%)</span>;
+else if (diff > 0) banner.innerHTML = La <strong>Build B</strong> hace <span class="diff-pos">+${Math.round(diff).toLocaleString('es-AR')} (+${pct}%)</span> más de daño que la Build A;
+else banner.innerHTML = La <strong>Build B</strong> hace <span class="diff-neg">${Math.round(diff).toLocaleString('es-AR')} (${pct}%)</span> menos de daño que la Build A;
 }
 }
-}
-// Eventos de UI
-document.getElementById('btnToggleCompare').addEventListener('click', () => {
-isComparing = !isComparing;
-actualizarVisibilidad();
-calcularTodo();
-saveState();
-});
-document.getElementById('btnCopyAtoB').addEventListener('click', () => {
-setSideData('B', getSideData('A'));
-actualizarVisibilidad();
-calcularTodo();
-saveState();
-});
+document.getElementById('btnToggleCompare').addEventListener('click', () => { isComparing = !isComparing; actualizarVisibilidad(); calcularTodo(); saveState(); });
+document.getElementById('btnCopyAtoB').addEventListener('click', () => { setSideData('B', getSideData('A')); actualizarVisibilidad(); calcularTodo(); saveState(); });
 profileSelect.addEventListener('change', (e) => loadProfile(e.target.value));
 document.getElementById('btnNewProfile').addEventListener('click', () => {
 const name = prompt('Nombre del nuevo personaje o build:');
@@ -411,17 +316,10 @@ saveState();
 });
 document.querySelectorAll('input, select').forEach(el => {
 if (el.id === 'profileSelect') return;
-el.addEventListener('input', () => {
-actualizarVisibilidad();
-calcularTodo();
-saveState();
-});
-el.addEventListener('change', () => {
-actualizarVisibilidad();
-calcularTodo();
-saveState();
-});
+const handler = () => { actualizarVisibilidad(); calcularTodo(); saveState(); };
+el.addEventListener('input', handler);
+el.addEventListener('change', handler);
 });
 renderProfileSelect();
 loadProfile(appState.activeProfile);
-  <FollowUp>
+  
