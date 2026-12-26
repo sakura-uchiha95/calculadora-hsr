@@ -3,40 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora HSR - Perfiles</title>
+<title>Calculadora HSR - Perfiles y Comparador</title>
 <style>
-  body { font-family: system-ui, sans-serif; background: #14161f; color: #e2e8f0; max-width: 680px; margin: 20px auto; padding: 16px; }
-  h2 { color: #facc15; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-top: 0; }
-  h3 { color: #38bdf8; font-size: 1em; margin: 18px 0 10px 0; border-bottom: 1px dashed #334155; padding-bottom: 4px; }
+  body { font-family: system-ui, sans-serif; background: #14161f; color: #e2e8f0; max-width: 960px; margin: 20px auto; padding: 16px; }
+  h2 { color: #facc15; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-top: 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  h3 { color: #38bdf8; font-size: 0.95em; margin: 16px 0 8px 0; border-bottom: 1px dashed #334155; padding-bottom: 4px; }
   
-  /* Barra de perfiles */
   .profile-bar { background: #1e293b; padding: 12px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .profile-bar select { flex: 1; min-width: 150px; margin-top: 0; font-weight: bold; color: #facc15; }
-  .btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; cursor: pointer; font-size: 0.85em; font-weight: 600; }
+  .btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; cursor: pointer; font-size: 0.85em; font-weight: 600; transition: 0.15s; }
   .btn:hover { background: #334155; }
   .btn-primary { background: #2563eb; border-color: #3b82f6; color: white; }
   .btn-primary:hover { background: #1d4ed8; }
   .btn-danger { background: #7f1d1d; border-color: #991b1b; color: #fecaca; }
   .btn-danger:hover { background: #991b1b; }
+  .btn-compare { background: #0f766e; border-color: #14b8a6; color: #ccfbf1; }
+  .btn-compare.active { background: #14b8a6; color: #042f2e; }
 
   .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
   .tab { flex: 1; padding: 10px; background: #1e293b; border: 1px solid #475569; color: #94a3b8; border-radius: 6px; cursor: pointer; font-weight: bold; text-align: center; }
   .tab.active { background: #facc15; color: #0f172a; border-color: #facc15; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-  label { display: flex; flex-direction: column; font-size: 0.85em; color: #94a3b8; }
-  input, select { margin-top: 4px; padding: 8px; background: #1e293b; border: 1px solid #475569; color: white; border-radius: 6px; font-size: 0.95em; }
+
+  .builds-wrapper { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  .builds-wrapper.comparing { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 760px) {
+    .builds-wrapper.comparing { grid-template-columns: 1fr; }
+  }
+
+  .build-col { background: #181b26; padding: 16px; border-radius: 10px; border: 1px solid #2e3748; }
+  .build-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #334155; }
+  .build-title { font-weight: bold; font-size: 1.05em; color: #facc15; }
+  .build-b .build-title { color: #38bdf8; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  label { display: flex; flex-direction: column; font-size: 0.8em; color: #94a3b8; }
+  input, select { margin-top: 4px; padding: 7px; background: #1e293b; border: 1px solid #475569; color: white; border-radius: 6px; font-size: 0.9em; width: 100%; box-sizing: border-box; }
   input:disabled { opacity: 0.5; cursor: not-allowed; }
-  .hidden { display: none; }
-  .resultado { background: #1e293b; padding: 20px; border-radius: 8px; text-align: center; border: 1px solid #facc15; margin-top: 20px; }
-  .numero { font-size: 2.2em; font-weight: bold; color: #facc15; margin: 4px 0; }
-  .sub { font-size: 0.85em; color: #94a3b8; }
+  .hidden { display: none !important; }
+
+  .resultado { background: #1e293b; padding: 16px; border-radius: 8px; text-align: center; border: 1px solid #facc15; margin-top: 16px; }
+  .build-b .resultado { border-color: #38bdf8; }
+  .numero { font-size: 1.9em; font-weight: bold; color: #facc15; margin: 4px 0; }
+  .build-b .numero { color: #38bdf8; }
+  .sub { font-size: 0.8em; color: #94a3b8; }
+
+  .diff-banner { background: #1e293b; border: 1px solid #475569; border-radius: 8px; padding: 14px; margin-top: 20px; text-align: center; font-size: 1.05em; }
+  .diff-pos { color: #4ade80; font-weight: bold; }
+  .diff-neg { color: #f87171; font-weight: bold; }
+  .diff-eq { color: #94a3b8; font-weight: bold; }
 </style>
 </head>
 <body>
 
-<h2>Calculadora de Daño - HSR</h2>
+<h2>
+  <span>Calculadora de Daño - HSR</span>
+  <button class="btn btn-compare" id="btnToggleCompare">Comparar Builds (A vs B)</button>
+</h2>
 
-<!-- BARRA DE PERFILES -->
 <div class="profile-bar">
   <select id="profileSelect" aria-label="Seleccionar personaje"></select>
   <button class="btn btn-primary" id="btnNewProfile">+ Nuevo</button>
@@ -50,69 +73,36 @@
   <button class="tab" data-mode="contrabreak">Contra-Break DMG</button>
 </div>
 
-<!-- SECCIÓN: DAÑO DIRECTO Y DOT -->
-<div id="sec-standard">
-  <h3>Estadísticas de Habilidad</h3>
-  <div class="grid">
-    <label>Estadística Base (ATQ/PV/DEF)<input type="number" id="stat" value="3000"></label>
-    <label>Multiplicador Habilidad (%)<input type="number" id="mult" value="200"></label>
-    <label>Bono de Daño Total / DoT (%)<input type="number" id="dmg" value="80"></label>
-    <label id="wrap-cdmg">Daño CRIT (%)<input type="number" id="cdmg" value="150"></label>
+<div class="builds-wrapper" id="buildsWrapper">
+  <!-- COLUMNA BUILD A -->
+  <div class="build-col build-a" id="colA">
+    <div class="build-header hidden" id="headerA">
+      <span class="build-title">Build A (Base)</span>
+    </div>
+    <div class="fields-container" data-side="A"></div>
+    <div class="resultado">
+      <div class="result-title" id="titleA">Daño Crítico Estimado</div>
+      <div class="numero" id="outputA">0</div>
+      <div class="sub" id="subA"></div>
+    </div>
+  </div>
+
+  <!-- COLUMNA BUILD B -->
+  <div class="build-col build-b hidden" id="colB">
+    <div class="build-header">
+      <span class="build-title">Build B (Comparación)</span>
+      <button class="btn" id="btnCopyAtoB" title="Copiar datos de Build A a Build B">Copiar A → B</button>
+    </div>
+    <div class="fields-container" data-side="B"></div>
+    <div class="resultado">
+      <div class="result-title" id="titleB">Daño Crítico Estimado</div>
+      <div class="numero" id="outputB">0</div>
+      <div class="sub" id="subB"></div>
+    </div>
   </div>
 </div>
 
-<!-- SECCIÓN: CONTRA-BREAK DMG -->
-<div id="sec-contrabreak" class="hidden">
-  <h3>Parámetros de Contra-Break</h3>
-  <div class="grid">
-    <label>Base Contra-Time Boost (%)<input type="number" id="cbTimeBoost" value="0"></label>
-    <label>Base Contra-Break Boost (%)<input type="number" id="cbBreakBoost" value="0"></label>
-    <label>Break Effect (%)<input type="number" id="breakEffect" value="200"></label>
-    <label>Break DMG Boost (%)<input type="number" id="breakDmgBoost" value="0"></label>
-    <label>¿Aplicar Crítico en Contra-Break?
-      <select id="cbCritMode">
-        <option value="yes">Sí (Usar Daño CRIT)</option>
-        <option value="no">No (Sin Crítico)</option>
-      </select>
-    </label>
-    <label id="wrap-cb-cdmg">Daño CRIT (%)<input type="number" id="cbCdmg" value="150"></label>
-  </div>
-
-  <h3>Multiplier / Contra-Toughness Hit</h3>
-  <div class="grid">
-    <label>Origen del Multiplier
-      <select id="cbMultSource">
-        <option value="toughness">Usar fórmula Contra-Toughness Hit</option>
-        <option value="manual">Ingresar Multiplier manual</option>
-      </select>
-    </label>
-    <label id="wrap-enemy-tough">Enemy Max Toughness (Firmeza Máx.)<input type="number" id="enemyMaxTough" value="100"></label>
-    <label id="wrap-cb-mult" class="hidden">Multiplier Manual<input type="number" id="cbManualMult" value="1" step="0.1"></label>
-  </div>
-</div>
-
-<!-- SECCIÓN COMÚN: ENEMIGO Y MITIGACIÓN -->
-<h3>Defensa y Resistencias del Enemigo</h3>
-<div class="grid">
-  <label>Nivel del Personaje<input type="number" id="lvlAtk" value="80"></label>
-  <label>Nivel del Enemigo<input type="number" id="lvlDef" value="95"></label>
-  <label>Reducción / Ignorar DEF (%)<input type="number" id="defShred" value="0"></label>
-  <label>RES del Enemigo (%)<input type="number" id="res" value="0"></label>
-  <label>Penetración de RES (%)<input type="number" id="resPen" value="0"></label>
-  <label>Vulnerabilidad en Enemigo (%)<input type="number" id="vuln" value="0"></label>
-  <label>Estado de Firmeza
-    <select id="toughness">
-      <option value="0.9">Barra intacta (0.9x)</option>
-      <option value="1.0" selected>Ruptura de debilidad (1.0x)</option>
-    </select>
-  </label>
-</div>
-
-<div class="resultado">
-  <div id="result-title">Daño Crítico Estimado</div>
-  <div class="numero" id="output">0</div>
-  <div class="sub" id="result-sub"></div>
-</div>
+<div class="diff-banner hidden" id="diffBanner"></div>
 
 <script>
   const STORAGE_KEY = 'hsr_calc_profiles_v1';
@@ -123,124 +113,164 @@
     'lvlAtk', 'lvlDef', 'defShred', 'res', 'resPen', 'vuln', 'toughness'
   ];
 
-  const defaultData = {
-    mode: 'direct',
+  const defaultBuild = {
     stat: '3000', mult: '200', dmg: '80', cdmg: '150',
     cbTimeBoost: '0', cbBreakBoost: '0', breakEffect: '200', breakDmgBoost: '0',
     cbCritMode: 'yes', cbCdmg: '150', cbMultSource: 'toughness', enemyMaxTough: '100', cbManualMult: '1',
     lvlAtk: '80', lvlDef: '95', defShred: '0', res: '0', resPen: '0', vuln: '0', toughness: '1.0'
   };
 
-  let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-    activeProfile: 'Personaje 1',
-    profiles: {
-      'Personaje 1': { ...defaultData }
-    }
-  };
+  function getFieldsHTML(side) {
+    return `
+      <div class="sec-standard">
+        <h3>Estadísticas de Habilidad</h3>
+        <div class="grid">
+          <label>Estadística Base (ATQ/PV/DEF)<input type="number" data-side="${side}" data-field="stat" value="3000"></label>
+          <label>Multiplicador Habilidad (%)<input type="number" data-side="${side}" data-field="mult" value="200"></label>
+          <label>Bono de Daño Total / DoT (%)<input type="number" data-side="${side}" data-field="dmg" value="80"></label>
+          <label class="wrap-cdmg">Daño CRIT (%)<input type="number" data-side="${side}" data-field="cdmg" value="150"></label>
+        </div>
+      </div>
 
-  let currentMode = 'direct';
-  const tabs = document.querySelectorAll('.tab');
-  const profileSelect = document.getElementById('profileSelect');
+      <div class="sec-contrabreak hidden">
+        <h3>Parámetros de Contra-Break</h3>
+        <div class="grid">
+          <label>Base Contra-Time Boost (%)<input type="number" data-side="${side}" data-field="cbTimeBoost" value="0"></label>
+          <label>Base Contra-Break Boost (%)<input type="number" data-side="${side}" data-field="cbBreakBoost" value="0"></label>
+          <label>Break Effect (%)<input type="number" data-side="${side}" data-field="breakEffect" value="200"></label>
+          <label>Break DMG Boost (%)<input type="number" data-side="${side}" data-field="breakDmgBoost" value="0"></label>
+          <label>¿Aplicar Crítico en Contra-Break?
+            <select data-side="${side}" data-field="cbCritMode">
+              <option value="yes">Sí (Usar Daño CRIT)</option>
+              <option value="no">No (Sin Crítico)</option>
+            </select>
+          </label>
+          <label>Daño CRIT (%)<input type="number" data-side="${side}" data-field="cbCdmg" value="150"></label>
+        </div>
 
-  function saveState() {
-    const data = { mode: currentMode };
-    fieldIds.forEach(id => {
-      data[id] = document.getElementById(id).value;
-    });
-    appState.profiles[appState.activeProfile] = data;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        <h3>Multiplier / Contra-Toughness Hit</h3>
+        <div class="grid">
+          <label>Origen del Multiplier
+            <select data-side="${side}" data-field="cbMultSource">
+              <option value="toughness">Fórmula Contra-Toughness Hit</option>
+              <option value="manual">Ingresar Multiplier manual</option>
+            </select>
+          </label>
+          <label class="wrap-enemy-tough">Enemy Max Toughness<input type="number" data-side="${side}" data-field="enemyMaxTough" value="100"></label>
+          <label class="wrap-cb-mult hidden">Multiplier Manual<input type="number" data-side="${side}" data-field="cbManualMult" value="1" step="0.1"></label>
+        </div>
+      </div>
+
+      <h3>Defensa y Resistencias del Enemigo</h3>
+      <div class="grid">
+        <label>Nivel del Personaje<input type="number" data-side="${side}" data-field="lvlAtk" value="80"></label>
+        <label>Nivel del Enemigo<input type="number" data-side="${side}" data-field="lvlDef" value="95"></label>
+        <label>Reducción / Ignorar DEF (%)<input type="number" data-side="${side}" data-field="defShred" value="0"></label>
+        <label>RES del Enemigo (%)<input type="number" data-side="${side}" data-field="res" value="0"></label>
+        <label>Penetración de RES (%)<input type="number" data-side="${side}" data-field="resPen" value="0"></label>
+        <label>Vulnerabilidad en Enemigo (%)<input type="number" data-side="${side}" data-field="vuln" value="0"></label>
+        <label>Estado de Firmeza
+          <select data-side="${side}" data-field="toughness">
+            <option value="0.9">Barra intacta (0.9x)</option>
+            <option value="1.0" selected>Ruptura de debilidad (1.0x)</option>
+          </select>
+        </label>
+      </div>
+    `;
   }
 
-  function renderProfileSelect() {
-    profileSelect.innerHTML = '';
-    Object.keys(appState.profiles).forEach(name => {
-      const opt = document.createElement('option');
-      opt.value = name;
-      opt.textContent = name;
-      if (name === appState.activeProfile) opt.selected = true;
-      profileSelect.appendChild(opt);
-    });
-  }
-
-  function loadProfile(name) {
-    appState.activeProfile = name;
-    const data = appState.profiles[name] || { ...defaultData };
-    currentMode = data.mode || 'direct';
-
-    tabs.forEach(t => t.classList.toggle('active', t.dataset.mode === currentMode));
-    fieldIds.forEach(id => {
-      if (data[id] !== undefined) {
-        document.getElementById(id).value = data[id];
-      }
-    });
-
-    actualizarVisibilidad();
-    calcular();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-  }
-
-  // Eventos de perfiles
-  profileSelect.addEventListener('change', (e) => loadProfile(e.target.value));
-
-  document.getElementById('btnNewProfile').addEventListener('click', () => {
-    const name = prompt('Nombre del nuevo personaje o build:');
-    if (!name || !name.trim()) return;
-    const cleanName = name.trim();
-    if (appState.profiles[cleanName]) {
-      alert('Ya existe un perfil con ese nombre.');
-      return;
-    }
-    appState.profiles[cleanName] = { ...defaultData };
-    appState.activeProfile = cleanName;
-    renderProfileSelect();
-    loadProfile(cleanName);
+  document.querySelectorAll('.fields-container').forEach(container => {
+    container.innerHTML = getFieldsHTML(container.dataset.side);
   });
 
-  document.getElementById('btnRenameProfile').addEventListener('click', () => {
-    const oldName = appState.activeProfile;
-    const newName = prompt('Nuevo nombre para este perfil:', oldName);
-    if (!newName || !newName.trim() || newName.trim() === oldName) return;
-    const cleanName = newName.trim();
-    if (appState.profiles[cleanName]) {
-      alert('Ya existe un perfil con ese nombre.');
-      return;
-    }
-    appState.profiles[cleanName] = appState.profiles[oldName];
-    delete appState.profiles[oldName];
-    appState.activeProfile = cleanName;
-    renderProfileSelect();
-    saveState();
-  });
-
-  document.getElementById('btnDeleteProfile').addEventListener('click', () => {
-    const names = Object.keys(appState.profiles);
-    if (names.length <= 1) {
-      alert('Debes mantener al menos un perfil guardado.');
-      return;
-    }
-    const toDelete = appState.activeProfile;
-    if (!confirm(`¿Seguro que quieres borrar "${toDelete}"?`)) return;
-    delete appState.profiles[toDelete];
-    const nextProfile = Object.keys(appState.profiles)[0];
-    renderProfileSelect();
-    loadProfile(nextProfile);
-  });
-
-  // Eventos de pestañas e inputs
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      currentMode = tab.dataset.mode;
-      actualizarVisibilidad();
-      calcular();
-saveState();
+  // Cargar y migrar datos previos si existen
+  let rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (!rawSaved) {
+    rawSaved = {
+      activeProfile: 'Personaje 1',
+      compareMode: false,
+      profiles: {
+'Personaje 1': { mode: 'direct', buildA: { ...defaultBuild }, buildB: { ...defaultBuild } }
+}
+};
+} else {
+Object.keys(rawSaved.profiles).forEach(k => {
+const p = rawSaved.profiles[k];
+if (!p.buildA) {
+const extracted = {};
+fieldIds.forEach(id => extracted[id] = p[id] !== undefined ? p[id] : defaultBuild[id]);
+rawSaved.profiles[k] = { mode: p.mode || 'direct', buildA: { ...extracted }, buildB: { ...extracted } };
+}
 });
+}
+let appState = rawSaved;
+let currentMode = 'direct';
+let isComparing = appState.compareMode || false;
+const tabs = document.querySelectorAll('.tab');
+const profileSelect = document.getElementById('profileSelect');
+function getSideData(side) {
+const data = {};
+fieldIds.forEach(field => {
+const el = document.querySelector([data-side="${side}"][data-field="${field}"]);
+data[field] = el ? el.value : defaultBuild[field];
 });
+return data;
+}
+function setSideData(side, data) {
+fieldIds.forEach(field => {
+const el = document.querySelector([data-side="${side}"][data-field="${field}"]);
+if (el && data[field] !== undefined) {
+el.value = data[field];
+}
+});
+}
+function saveState() {
+appState.compareMode = isComparing;
+appState.profiles[appState.activeProfile] = {
+mode: currentMode,
+buildA: getSideData('A'),
+buildB: getSideData('B')
+};
+localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+}
+function renderProfileSelect() {
+profileSelect.innerHTML = '';
+Object.keys(appState.profiles).forEach(name => {
+const opt = document.createElement('option');
+opt.value = name;
+opt.textContent = name;
+if (name === appState.activeProfile) opt.selected = true;
+profileSelect.appendChild(opt);
+});
+}
+function loadProfile(name) {
+appState.activeProfile = name;
+const p = appState.profiles[name];
+currentMode = p.mode || 'direct';
+tabs.forEach(t => t.classList.toggle('active', t.dataset.mode === currentMode));
+setSideData('A', p.buildA);
+setSideData('B', p.buildB);
+actualizarVisibilidad();
+calcularTodo();
+localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+}
 function actualizarVisibilidad() {
-const secStandard = document.getElementById('sec-standard');
-const secCb = document.getElementById('sec-contrabreak');
-const wrapCdmg = document.getElementById('wrap-cdmg');
+const wrapper = document.getElementById('buildsWrapper');
+const colB = document.getElementById('colB');
+const headerA = document.getElementById('headerA');
+const diffBanner = document.getElementById('diffBanner');
+const btnCompare = document.getElementById('btnToggleCompare');
+wrapper.classList.toggle('comparing', isComparing);
+colB.classList.toggle('hidden', !isComparing);
+headerA.classList.toggle('hidden', !isComparing);
+diffBanner.classList.toggle('hidden', !isComparing);
+btnCompare.classList.toggle('active', isComparing);
+btnCompare.textContent = isComparing ? 'Cerrar Comparador' : 'Comparar Builds (A vs B)';
+['A', 'B'].forEach(side => {
+const col = document.getElementById(col${side});
+const secStandard = col.querySelector('.sec-standard');
+const secCb = col.querySelector('.sec-contrabreak');
+const wrapCdmg = col.querySelector('.wrap-cdmg');
 if (currentMode === 'contrabreak') {
 secStandard.classList.add('hidden');
 secCb.classList.remove('hidden');
@@ -249,20 +279,22 @@ secStandard.classList.remove('hidden');
 secCb.classList.add('hidden');
 wrapCdmg.classList.toggle('hidden', currentMode === 'dot');
 }
-const useCrit = document.getElementById('cbCritMode').value === 'yes';
-document.getElementById('cbCdmg').disabled = !useCrit;
-const multSource = document.getElementById('cbMultSource').value;
-document.getElementById('wrap-enemy-tough').classList.toggle('hidden', multSource !== 'toughness');
-document.getElementById('wrap-cb-mult').classList.toggle('hidden', multSource === 'toughness');
+const useCrit = col.querySelector('[data-field="cbCritMode"]').value === 'yes';
+col.querySelector('[data-field="cbCdmg"]').disabled = !useCrit;
+const multSource = col.querySelector('[data-field="cbMultSource"]').value;
+col.querySelector('.wrap-enemy-tough').classList.toggle('hidden', multSource !== 'toughness');
+col.querySelector('.wrap-cb-mult').classList.toggle('hidden', multSource === 'toughness');
+});
 }
-function calcular() {
-const lvlAtk = parseFloat(document.getElementById('lvlAtk').value) || 80;
-const lvlDef = parseFloat(document.getElementById('lvlDef').value) || 80;
-const defShred = Math.min((parseFloat(document.getElementById('defShred').value) || 0) / 100, 1);
-const res = (parseFloat(document.getElementById('res').value) || 0) / 100;
-const resPen = (parseFloat(document.getElementById('resPen').value) || 0) / 100;
-const vuln = (parseFloat(document.getElementById('vuln').value) || 0) / 100;
-const toughness = parseFloat(document.getElementById('toughness').value);
+function calcularLado(side) {
+const d = getSideData(side);
+const lvlAtk = parseFloat(d.lvlAtk) || 80;
+const lvlDef = parseFloat(d.lvlDef) || 80;
+const defShred = Math.min((parseFloat(d.defShred) || 0) / 100, 1);
+const res = (parseFloat(d.res) || 0) / 100;
+const resPen = (parseFloat(d.resPen) || 0) / 100;
+const vuln = (parseFloat(d.vuln) || 0) / 100;
+const toughness = parseFloat(d.toughness);
 const defMult = (lvlAtk + 20) / ((lvlDef + 20) * (1 - defShred) + lvlAtk + 20);
 const resMult = 1 - (res - resPen);
 const vulnMult = 1 + vuln;
@@ -271,51 +303,122 @@ let total = 0;
 let title = '';
 let sub = '';
 if (currentMode === 'direct' || currentMode === 'dot') {
-const stat = parseFloat(document.getElementById('stat').value) || 0;
-const mult = (parseFloat(document.getElementById('mult').value) || 0) / 100;
-const dmg = (parseFloat(document.getElementById('dmg').value) || 0) / 100;
-const cdmg = (parseFloat(document.getElementById('cdmg').value) || 0) / 100;
+const stat = parseFloat(d.stat) || 0;
+const mult = (parseFloat(d.mult) || 0) / 100;
+const dmg = (parseFloat(d.dmg) || 0) / 100;
+const cdmg = (parseFloat(d.cdmg) || 0) / 100;
 const baseDmg = stat * mult;
 const dmgMult = 1 + dmg;
 const critMult = currentMode === 'direct' ? (1 + cdmg) : 1;
 total = baseDmg * critMult * dmgMult * enemyMitigation;
 title = currentMode === 'direct' ? 'Daño Crítico Estimado' : 'Daño DoT Estimado';
-sub = Mitigación del enemigo: ${(enemyMitigation * 100).toFixed(2)}%;
+sub = Mitigación enemigo: ${(enemyMitigation * 100).toFixed(2)}%;
 } else if (currentMode === 'contrabreak') {
-const cbTimeBoost = (parseFloat(document.getElementById('cbTimeBoost').value) || 0) / 100;
-const cbBreakBoost = (parseFloat(document.getElementById('cbBreakBoost').value) || 0) / 100;
-const breakEffect = (parseFloat(document.getElementById('breakEffect').value) || 0) / 100;
-const breakDmgBoost = (parseFloat(document.getElementById('breakDmgBoost').value) || 0) / 100;
+const cbTimeBoost = (parseFloat(d.cbTimeBoost) || 0) / 100;
+const cbBreakBoost = (parseFloat(d.cbBreakBoost) || 0) / 100;
+const breakEffect = (parseFloat(d.breakEffect) || 0) / 100;
+const breakDmgBoost = (parseFloat(d.breakDmgBoost) || 0) / 100;
 let multiplier = 1;
-const multSource = document.getElementById('cbMultSource').value;
-if (multSource === 'toughness') {
-const enemyMaxTough = parseFloat(document.getElementById('enemyMaxTough').value) || 0;
+if (d.cbMultSource === 'toughness') {
+const enemyMaxTough = parseFloat(d.enemyMaxTough) || 0;
 multiplier = (2 + enemyMaxTough + 10) + 4;
 } else {
-multiplier = parseFloat(document.getElementById('cbManualMult').value) || 0;
+multiplier = parseFloat(d.cbManualMult) || 0;
 }
-const useCrit = document.getElementById('cbCritMode').value === 'yes';
-const cbCdmg = (parseFloat(document.getElementById('cbCdmg').value) || 0) / 100;
+const useCrit = d.cbCritMode === 'yes';
+const cbCdmg = (parseFloat(d.cbCdmg) || 0) / 100;
 const critMult = useCrit ? (1 + cbCdmg) : 1;
 const contraBreakRaw = 1600 * (1 + cbTimeBoost + cbBreakBoost) * multiplier * (1 + breakEffect) * (1 + breakDmgBoost);
 total = contraBreakRaw * critMult * enemyMitigation;
 title = 'Contra-Break DMG Estimado';
-sub = Multiplier aplicado: ${multiplier} | Daño base antes de mitigación/CRIT: ${Math.round(contraBreakRaw).toLocaleString('es-AR')};
+sub = Multiplier: ${multiplier} | Base: ${Math.round(contraBreakRaw).toLocaleString('es-AR')};
 }
-document.getElementById('result-title').textContent = title;
-document.getElementById('output').textContent = Math.round(total).toLocaleString('es-AR');
-document.getElementById('result-sub').textContent = sub;
+document.getElementById(title${side}).textContent = title;
+document.getElementById(output${side}).textContent = Math.round(total).toLocaleString('es-AR');
+document.getElementById(sub${side}).textContent = sub;
+return total;
 }
-fieldIds.forEach(id => {
-const el = document.getElementById(id);
+function calcularTodo() {
+const totalA = calcularLado('A');
+if (isComparing) {
+const totalB = calcularLado('B');
+const diff = totalB - totalA;
+const pct = totalA > 0 ? ((diff / totalA) * 100).toFixed(2) : 0;
+const banner = document.getElementById('diffBanner');
+if (Math.round(diff) === 0) {
+banner.innerHTML = <span class="diff-eq">Ambas builds hacen exactamente el mismo daño (0%)</span>;
+} else if (diff > 0) {
+banner.innerHTML = La <strong>Build B</strong> hace <span class="diff-pos">+${Math.round(diff).toLocaleString('es-AR')} (+${pct}%)</span> más de daño que la Build A;
+} else {
+banner.innerHTML = La <strong>Build B</strong> hace <span class="diff-neg">${Math.round(diff).toLocaleString('es-AR')} (${pct}%)</span> menos de daño que la Build A;
+}
+}
+}
+// Eventos de UI
+document.getElementById('btnToggleCompare').addEventListener('click', () => {
+isComparing = !isComparing;
+actualizarVisibilidad();
+calcularTodo();
+saveState();
+});
+document.getElementById('btnCopyAtoB').addEventListener('click', () => {
+setSideData('B', getSideData('A'));
+actualizarVisibilidad();
+calcularTodo();
+saveState();
+});
+profileSelect.addEventListener('change', (e) => loadProfile(e.target.value));
+document.getElementById('btnNewProfile').addEventListener('click', () => {
+const name = prompt('Nombre del nuevo personaje o build:');
+if (!name || !name.trim()) return;
+const cleanName = name.trim();
+if (appState.profiles[cleanName]) return alert('Ya existe un perfil con ese nombre.');
+appState.profiles[cleanName] = { mode: 'direct', buildA: { ...defaultBuild }, buildB: { ...defaultBuild } };
+appState.activeProfile = cleanName;
+renderProfileSelect();
+loadProfile(cleanName);
+});
+document.getElementById('btnRenameProfile').addEventListener('click', () => {
+const oldName = appState.activeProfile;
+const newName = prompt('Nuevo nombre para este perfil:', oldName);
+if (!newName || !newName.trim() || newName.trim() === oldName) return;
+const cleanName = newName.trim();
+if (appState.profiles[cleanName]) return alert('Ya existe un perfil con ese nombre.');
+appState.profiles[cleanName] = appState.profiles[oldName];
+delete appState.profiles[oldName];
+appState.activeProfile = cleanName;
+renderProfileSelect();
+saveState();
+});
+document.getElementById('btnDeleteProfile').addEventListener('click', () => {
+const names = Object.keys(appState.profiles);
+if (names.length <= 1) return alert('Debes mantener al menos un perfil guardado.');
+const toDelete = appState.activeProfile;
+if (!confirm(¿Seguro que quieres borrar "${toDelete}"?)) return;
+delete appState.profiles[toDelete];
+renderProfileSelect();
+loadProfile(Object.keys(appState.profiles)[0]);
+});
+tabs.forEach(tab => {
+tab.addEventListener('click', () => {
+tabs.forEach(t => t.classList.remove('active'));
+tab.classList.add('active');
+currentMode = tab.dataset.mode;
+actualizarVisibilidad();
+calcularTodo();
+saveState();
+});
+});
+document.querySelectorAll('input, select').forEach(el => {
+if (el.id === 'profileSelect') return;
 el.addEventListener('input', () => {
 actualizarVisibilidad();
-calcular();
+calcularTodo();
 saveState();
 });
 el.addEventListener('change', () => {
 actualizarVisibilidad();
-calcular();
+calcularTodo();
 saveState();
 });
 });
